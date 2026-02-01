@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Will You Be My Valentine?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink: #ff4d6d;
+      --rose: #ff8fab;
+      --purple: #b5179e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: linear-gradient(120deg, #ffd6e8, #cdb4db, #ffafcc, #ffe5ec);
+      background-size: 600% 600%;
+      animation: bgMove 12s ease infinite;
+    }
+
+    @keyframes bgMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* visible live background hearts */
+    .love {
+      position: absolute;
+      animation: floatLove linear infinite;
+      pointer-events: none;
+      opacity: 0.9;
+      z-index: 0;
+    }
+
+    @keyframes floatLove {
+      from { transform: translateY(120vh) scale(0.6); }
+      to { transform: translateY(-20vh) scale(1.4); }
+    }
+
+    .card {
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(14px);
+      border-radius: 24px;
+      padding: 2.4rem 2rem;
+      width: min(92vw, 460px);
+      text-align: center;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+      z-index: 2;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6vw, 2.5rem);
+      margin-bottom: 1rem;
+      color: #c9184a;
+    }
+
+    p {
+      font-size: clamp(1rem, 4vw, 1.1rem);
+      margin-bottom: 1.8rem;
+      line-height: 1.6;
+    }
+
+    .buttons {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      font-family: 'Poppins', sans-serif;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .yes {
+      font-size: 1.1rem;
+      padding: 1rem 2.2rem;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: white;
+    }
+
+    .yes:active { transform: scale(0.95); }
+
+    .no {
+      position: absolute;
+      font-size: 0.75rem;
+      padding: 0.45rem 1.1rem;
+      background: #eee;
+      color: #777;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(60px);
+    }
+
+    .message {
+      margin-top: 2rem;
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: #c9184a;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="music" src="https://cdn.pixabay.com/audio/2022/03/15/audio_9fca7e45b1.mp3"></audio>
+
+  <div class="card">
+    <h1>Cat Queen 👑</h1>
+    <p>Will you be my Valentine? 💖</p>
+
+    <div class="buttons">
+      <button class="yes" id="yesBtn">YES 💕</button>
+      <button class="no" id="noBtn">No</button>
+    </div>
+
+    <div class="message" id="message">
+      💘 You said YES!! Happy Valentine’s Day, my Cat Queen ❤️👑
+    </div>
+  </div>
+
+  <script>
+    /* strong live background */
+    function createLove() {
+      const love = document.createElement('div');
+      love.className = 'love';
+      love.innerText = ['💖','💘','💕','💜','💗','❤️'][Math.floor(Math.random()*6)];
+      love.style.left = Math.random() * 100 + 'vw';
+      love.style.fontSize = 20 + Math.random() * 40 + 'px';
+      love.style.animationDuration = 4 + Math.random() * 4 + 's';
+      document.body.appendChild(love);
+      setTimeout(() => love.remove(), 8000);
+    }
+    setInterval(createLove, 180);
+
+    /* no button appears 5 times per 30s */
+    const noBtn = document.getElementById('noBtn');
+    setInterval(() => {
+      let count = 0;
+      const flash = setInterval(() => {
+        noBtn.style.opacity = '1';
+        setTimeout(() => noBtn.style.opacity = '0', 600);
+        count++;
+        if (count === 5) clearInterval(flash);
+      }, 6000);
+    }, 30000);
+
+    const yesBtn = document.getElementById('yesBtn');
+    let sure = false;
+
+    yesBtn.addEventListener('click', () => {
+      if (!sure) {
+        yesBtn.textContent = 'Are you sure? 😏';
+        sure = true;
+        return;
+      }
+      document.getElementById('message').style.display = 'block';
+      document.getElementById('music').play();
+      fireworks();
+      if (navigator.vibrate) navigator.vibrate([200,100,200,100,400]);
+    });
+
+    function fireworks() {
+      for (let i = 0; i < 50; i++) {
+        const f = document.createElement('div');
+        f.style.position = 'absolute';
+        f.style.width = '6px';
+        f.style.height = '6px';
+        f.style.borderRadius = '50%';
+        f.style.background = ['#ff4d6d','#ff8fab','#b5179e','#ffd6e8'][Math.floor(Math.random()*4)];
+        f.style.left = Math.random() * 100 + 'vw';
+        f.style.top = Math.random() * 100 + 'vh';
+        f.style.opacity = '1';
+        f.style.transition = 'all 1.2s ease-out';
+        document.body.appendChild(f);
+        setTimeout(() => {
+          f.style.transform = `translate(${Math.random()*200-100}px, ${Math.random()*200-100}px)`;
+          f.style.opacity = '0';
+        }, 20);
+        setTimeout(() => f.remove(), 1500);
+      }
+    }
+  </script>
+</body>
+</html>
